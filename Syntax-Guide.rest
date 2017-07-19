@@ -1,5 +1,6 @@
 
-## CLI commands
+CLI commands
+++++++++++++
 clear
 exit | CTRL-D
 help
@@ -15,7 +16,8 @@ unset 'foo'
 version
 
 
-## DDL statements
+DDL statements
+++++++++++++++
 Must be terminated with semi-colon. If desired, use a back-slash ('\') to indicate continuation on the next line.
 REGISTER TOPIC foo WITH(value_format='[AVRO|DELIMITED|JSON]', kafka_topic='bar' [,avroschemafile='/local/path/to/schema.avsc'])
 SHOW | LIST [REGISTERED] TOPICS
@@ -48,8 +50,8 @@ The properties which need to be set:
 
 
 
-## DML statements
-
+DML statements
+++++++++++++++
 SELECT
 Selects rows from a KSQL stream or table. The result of this statement will be printed out in the console. To stop the continuous query in the CLI press Ctrl+C. 
 SELECT select_expr [, ...] FROM from_item [, ...] [ WINDOW window_expression ] [ WHERE condition ] [ GROUP BY grouping expression ] [ HAVING having_expression ]
@@ -90,43 +92,25 @@ PARTITIONS: The number of partitions in the sink stream.
 REPLICATIONS: The replication factor for the sink stream.
 
 
-## Scalar Functions
+Scalar Functions
+++++++++++++++++
 KSQL provides a set of internal functions that can use used in query expressions. The following is the list of the currently available functions:
-Function name
-Description
-Example
-LCASE
-Convert a string into lower case.	
-LCASE(col1)
-UCASE
-Convert a string into upper case.	
-UCASE(col1)
-SUBSTRING
-Return the substring with the start and end indexes	
-SUBSTRING(col1, 2, 5)
-CONCAT
-Concatenate two strings	
-CONCAT(col1, '_hello')
-TRIM
-Trim the spaces from the beginning and end of a string	
-TRIM(col1)
-LEN
-The length of an string	
-LEN(col1)
-ABS
-The absolute value of a value.	
-ABS(col3)
-CEIL
-The ceiling of a value.	
-CEIL(col3)
-FLOOR
-The floor of a value.	
-FLOOR(col3)
-ROUND
-Round a value.	
-ROUND(col3)
-RANDOM
-Return a random value between 0 and 1.0	
-RANDOM()
-MIN()
-MAX()
+
+=========  ======================  =======================================================
+Function   Example                 Description            
+=========  ======================  =======================================================
+LCASE      LCASE(col1)             Convert a string to lower case  
+UCASE      UCASE(col1)             Convert a string to upper case  
+SUBSTRING  SUBSTRING(col1, 2, 5)   Return the substring with the start and end indices	
+CONCAT     CONCAT(col1, '_hello')  Concatenate two strings	
+TRIM       TRIM(col1)              Trim the spaces from the beginning and end of a string
+LEN	   LEN(col1)               The length of a string
+ABS        ABS(col1)               The absolute value of a value
+CEIL       CEIL(col1)              The ceiling of a value
+FLOOR      FLOOR(col1)             The floor of a value
+ROUND      ROUND(col1)             Round a value to the nearest integral value
+RANDOM     RANDOM()                Return a random value between 0 and 1.0	
+MIN
+MAX
+=========  ======================  =======================================================
+
