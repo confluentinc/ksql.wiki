@@ -2,36 +2,58 @@
 CLI commands
 ++++++++++++
 clear
+  desc
 exit | CTRL-D
+  desc
 help
+  show help
 history
+  foo
 output [JSON|TABULAR]
+  stuff
 print topic [from beginning]
+  blah
 prompt new_prompt
+  set the prompt
 server [http://foo:8090]
+  without arguments will display the server to which this CLI is currently connected. With server specification it drops any current server connection and replaces it with one to the specified server address.
 set 'foo' = 'bar'
-show properties TODO this one is a bit weird - needs a semi-colon, and is kinda dml but kinda not - where best to put it?e
+  sets stuff
+show properties 
+  TODO this one is a bit weird - needs a semi-colon, and is kinda dml but kinda not - where best to put it?e
 status [Command ID]
+  status stuff
 unset 'foo'
+  remove
 version
-
+  display it
 
 DDL statements
 ++++++++++++++
 Must be terminated with semi-colon. If desired, use a back-slash ('\') to indicate continuation on the next line.
+
 REGISTER TOPIC foo WITH(value_format='[AVRO|DELIMITED|JSON]', kafka_topic='bar' [,avroschemafile='/local/path/to/schema.avsc'])
+
 SHOW | LIST [REGISTERED] TOPICS
+
 PRINT TOPIC foo [FROM BEGINNING] [<INTERVAL|SAMPLE> <number>]  (TODO is really a dml ?)
+
 SHOW | LIST STREAMS
+
 SHOW | LIST TABLES
+
 DESCRIBE stream-or-table
+
 DESCRIBE TOPIC foo
+
 SHOW QUERIES
+
 TERMINATE query-id
+
 CREATE STREAM stream_name (  { column_name data_type} [, ...] ) WITH ( property_name = expression [, ...] )
-The currently supported column data types are BOOELAN(BOOL), INTEGER(INT), BIGINT(LONG), DOUBLE, VARCHAR (STRING), ARRAY<ArrayType> and MAP<VARCHAR, ValueType>.
-In addition to the defined columns in the statement, KSQL adds two implicit columns to every stream, ROWKEY and ROWTIME which represent the corresponding Kafka message key and message timestamp.
-The properties that need to be set:
+  The currently supported column data types are BOOELAN(BOOL), INTEGER(INT), BIGINT(LONG), DOUBLE, VARCHAR (STRING), ARRAY<ArrayType> and MAP<VARCHAR, ValueType>.
+  In addition to the defined columns in the statement, KSQL adds two implicit columns to every stream, ROWKEY and ROWTIME which represent the corresponding Kafka message key and message timestamp.
+  The properties that need to be set:
 * TOPICNAME: The name of the KSQL topic that this streams is built upon. The KSQL topic should already exist in the catalog. This is a required property.
 * KEY: The name of the column that is the key.
 * TIMESTAMP: The name of the column that will be used as the timestamp. This can be used to define the event time.
