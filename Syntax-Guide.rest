@@ -1,0 +1,132 @@
+
+## CLI commands
+clear
+exit | CTRL-D
+help
+history
+output [JSON|TABULAR]
+print topic [from beginning]
+prompt new_prompt
+server [http://foo:8090]
+set 'foo' = 'bar'
+show properties TODO this one is a bit weird - needs a semi-colon, and is kinda dml but kinda not - where best to put it?e
+status [Command ID]
+unset 'foo'
+version
+
+
+## DDL statements
+Must be terminated with semi-colon. If desired, use a back-slash ('\') to indicate continuation on the next line.
+REGISTER TOPIC foo WITH(value_format='[AVRO|DELIMITED|JSON]', kafka_topic='bar' [,avroschemafile='/local/path/to/schema.avsc'])
+SHOW | LIST [REGISTERED] TOPICS
+PRINT TOPIC foo [FROM BEGINNING] [<INTERVAL|SAMPLE> <number>]  (TODO is really a dml ?)
+SHOW | LIST STREAMS
+SHOW | LIST TABLES
+DESCRIBE stream-or-table
+DESCRIBE TOPIC foo
+SHOW QUERIES
+TERMINATE query-id
+CREATE STREAM stream_name (  { column_name data_type} [, ...] ) WITH ( property_name = expression [, ...] )
+The currently supported column data types are BOOELAN(BOOL), INTEGER(INT), BIGINT(LONG), DOUBLE, VARCHAR (STRING), ARRAY<ArrayType> and MAP<VARCHAR, ValueType>.
+In addition to the defined columns in the statement, KSQL adds two implicit columns to every stream, ROWKEY and ROWTIME which represent the corresponding Kafka message key and message timestamp.
+The properties that need to be set:
+* TOPICNAME: The name of the KSQL topic that this streams is built upon. The KSQL topic should already exist in the catalog. This is a required property.
+* KEY: The name of the column that is the key.
+* TIMESTAMP: The name of the column that will be used as the timestamp. This can be used to define the event time.
+
+
+CREATE TABLE
+Create a new KSQL table with the specified columns and properties.
+CREATE TABLE table_name (  { column_name data_type} [, ...] ) WITH ( property_name = expression [, ...] )
+The supported column data types currently are BOOELAN(BOOL), INTEGER(INT), BIGINT(LONG), DOUBLE , VARCHAR (STRING), ARRAY<ArrayType> and MAP<VARCHAR, ValueType>.
+In addition to the defined columns in the statement, KSQL adds two implicit columns to every table, ROWKEY and ROWTIME which represent the corresponding Kafka message key and message timestamp.
+The properties which need to be set:
+* TOPICNAME: The name of the KSQL topic that this streams is built upon. The KSQL topic should already exist in the catalog. This is a required property.
+* KEY: The name of the column that is the key. This is a required property.
+* TIMESTAMP: The name of the column that will be used as the timestamp.
+* STATESTORE: The name of the state store that is used for the materialized ktable. This is a required property.
+
+
+
+## DML statements
+
+SELECT
+Selects rows from a KSQL stream or table. The result of this statement will be printed out in the console. To stop the continuous query in the CLI press Ctrl+C. 
+SELECT select_expr [, ...] FROM from_item [, ...] [ WINDOW window_expression ] [ WHERE condition ] [ GROUP BY grouping expression ] [ HAVING having_expression ]
+where from_item is one of the following:
+table_name [ [ AS ] alias]
+from_item LEFT JOIN from_item ON join_condition
+The WINDOW clause is used to define a window for aggregate queries. Currently KSQL supports the following WINDOW types:
+* TUMBLING 
+The TUMBLING window needs a size parameter.
+
+Example:
+SELECT * FROM orders WHERE orderunits > 5 ;
+* HOPPING
+The HOPPING window is a fixed sized, (possibly) overlapping window. User need to set two values for a HOPPING window, size and advance interval. The following is an example query with hopping window.
+SELECT ITEMID, SUM(arraycol[0]) FROM ORDERS window HOPPING ( size 20 second, advance by 5 second) GROUP BY ITEMID;
+* SESSION
+
+
+CREATE STREAM AS SELECT
+Create a new KSQL stream along with the corresponding KSQL topic and kafka topic and stream the result of the SELECT query into the topic.  
+CREATE STREAM stream_name [WITH ( property_name = expression [, ...] )] AS SELECT  select_expr [, ...] FROM from_item [, ...] [ WHERE condition ] [PARTITION BY column_name] 
+The WITH section can be used to set the properties for the result KSQL topic. The properties that can be set are as the following:
+KAFKA_TOPIC: The name of KSQL topic and the corresponding kafka topic associated with the new KSQL stream. If not set the name of the stream will be used as default.
+FORMAT: Specifies the format in which the result topic data is serialized in. Currently, KSQL supports json, avro and csv. If not set the same format of the input stream will be used.
+AVROSCHEMAFILE: The path to write the avro schema file for the result. If the output format is avro, avroschemafile will be set. If not set the generated schema file will be written to "/tmp/" folder with the name of the stream as the file name.
+PARTITIONS: The number of partitions in the sink stream.
+REPLICATIONS: The replication factor for the sink stream.
+TIMESTAMP: The name of the column that will be used as the timestamp. This can be used to define the event time.
+
+CREATE TABLE AS SELECT
+Create a new KSQL table along with the corresponding KSQL topic and kafka topic and stream the result of the SELECT query into the topic.  
+CREATE TABLE stream_name [WITH ( property_name = expression [, ...] )] AS SELECT  select_expr [, ...] FROM from_item [, ...] [ WHERE condition ][ GROUP BY grouping expression ] [ HAVING having_expression ]
+The WITH section can be used to set the properties for the result KSQL topic. The properties that can be set are as the following:
+KAFKA_TOPIC: The name of KSQL topic and the corresponding kafka topic associated with the new KSQL stream. If not set the name of the stream will be used as default.
+FORMAT: Specifies the format in which the result topic data is serialized in. Currently, KSQL supports json, avro and csv. If not set the same format of the input stream will be used.
+AVROSCHEMAFILE: The path to write the avro schema file for the result. If the output format is avro, avroschemafile will be set. If not set the generated schema file will be written to "/tmp/" folder with the name of the stream as the file name.
+PARTITIONS: The number of partitions in the sink stream.
+REPLICATIONS: The replication factor for the sink stream.
+
+
+## Scalar Functions
+KSQL provides a set of internal functions that can use used in query expressions. The following is the list of the currently available functions:
+Function name
+Description
+Example
+LCASE
+Convert a string into lower case.	
+LCASE(col1)
+UCASE
+Convert a string into upper case.	
+UCASE(col1)
+SUBSTRING
+Return the substring with the start and end indexes	
+SUBSTRING(col1, 2, 5)
+CONCAT
+Concatenate two strings	
+CONCAT(col1, '_hello')
+TRIM
+Trim the spaces from the beginning and end of a string	
+TRIM(col1)
+LEN
+The length of an string	
+LEN(col1)
+ABS
+The absolute value of a value.	
+ABS(col3)
+CEIL
+The ceiling of a value.	
+CEIL(col3)
+FLOOR
+The floor of a value.	
+FLOOR(col3)
+ROUND
+Round a value.	
+ROUND(col3)
+RANDOM
+Return a random value between 0 and 1.0	
+RANDOM()
+MIN()
+MAX()
