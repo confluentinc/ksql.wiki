@@ -52,8 +52,9 @@ CREATE STREAM stream_name (  { column_name data_type} [, ...] ) WITH ( property_
 * KEY: The name of the column that is the key.
 * TIMESTAMP: The name of the column that will be used as the timestamp. This can be used to define the event time.
 
-Example::
-ksql> CREATE STREAM pageview (viewtime bigint, userid varchar, pageid varchar) WITH (value_format = 'json', kafka_topic='pageview_topic_json');
+Example
+::
+  ksql> CREATE STREAM pageview (viewtime bigint, userid varchar, pageid varchar) WITH (value_format = 'json', kafka_topic='pageview_topic_json');
 
 
 CREATE TABLE table_name (  { column_name data_type} [, ...] ) WITH ( property_name = expression [, ...] );
@@ -67,8 +68,10 @@ CREATE TABLE table_name (  { column_name data_type} [, ...] ) WITH ( property_na
 * VALUE_FORMAT: Specifies the format in which the value in the topic that data is serialized in. Currently, KSQL supports json, delimited. This is a required property.
 * TIMESTAMP: The name of the column that will be used as the timestamp.
 
-Example::
-ksql> CREATE TABLE users (usertimestamp bigint, userid varchar, gender varchar, regionid varchar) WITH (value_format = 'json', kafka_topic='user_topic_json'); 
+Example
+::
+
+  ksql> CREATE TABLE users (usertimestamp bigint, userid varchar, gender varchar, regionid varchar) WITH (value_format = 'json', kafka_topic='user_topic_json'); 
 
 
 DML statements
@@ -94,21 +97,25 @@ The WINDOW clause is used to define a window for aggregate queries. Currently KS
 * TUMBLING 
   The TUMBLING window needs a size parameter.
 
-Example::
+Example
+::
 
 ksql> SELECT * FROM orders WHERE orderunits > 5 ;
 
 * HOPPING
   The HOPPING window is a fixed sized, (possibly) overlapping window. User need to set two values for a HOPPING window, size and advance interval. The following is an example query with hopping window.
 
-Example::
+Example
+::
 
 ksql> SELECT ITEMID, SUM(arraycol[0]) FROM ORDERS window HOPPING ( size 20 second, advance by 5 second) GROUP BY ITEMID;
 
 * SESSION
   SESSION windows are used to aggregate key-based events into so-called sessions. The SESSION window needs the session inactivity gap size. 
 
-Example::
+Example
+::
+
 ksql> SELECT ITEMID, SUM(arraycol[0]) FROM ORDERS window SESSION (20 second) GROUP BY ITEMID;
 
 CREATE STREAM AS SELECT
