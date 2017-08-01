@@ -100,7 +100,7 @@ The WINDOW clause is used to define a window for aggregate queries. Currently KS
 Example
 ::
 
-ksql> SELECT * FROM orders WHERE orderunits > 5 ;
+  ksql> SELECT * FROM orders WHERE orderunits > 5 ;
 
 * HOPPING
   The HOPPING window is a fixed sized, (possibly) overlapping window. User need to set two values for a HOPPING window, size and advance interval. The following is an example query with hopping window.
@@ -108,7 +108,7 @@ ksql> SELECT * FROM orders WHERE orderunits > 5 ;
 Example
 ::
 
-ksql> SELECT ITEMID, SUM(arraycol[0]) FROM ORDERS window HOPPING ( size 20 second, advance by 5 second) GROUP BY ITEMID;
+  ksql> SELECT ITEMID, SUM(arraycol[0]) FROM ORDERS window HOPPING ( size 20 second, advance by 5 second) GROUP BY ITEMID;
 
 * SESSION
   SESSION windows are used to aggregate key-based events into so-called sessions. The SESSION window needs the session inactivity gap size. 
@@ -116,7 +116,7 @@ ksql> SELECT ITEMID, SUM(arraycol[0]) FROM ORDERS window HOPPING ( size 20 secon
 Example
 ::
 
-ksql> SELECT ITEMID, SUM(arraycol[0]) FROM ORDERS window SESSION (20 second) GROUP BY ITEMID;
+  ksql> SELECT ITEMID, SUM(arraycol[0]) FROM ORDERS window SESSION (20 second) GROUP BY ITEMID;
 
 CREATE STREAM AS SELECT
   Create a new KSQL stream along with the corresponding kafka topic and stream the result of the SELECT query into the topic.  
