@@ -185,8 +185,6 @@ CEIL       CEIL(col1)              The ceiling of a value
 FLOOR      FLOOR(col1)             The floor of a value
 ROUND      ROUND(col1)             Round a value to the nearest integral value
 RANDOM     RANDOM()                Return a random value between 0 and 1.0	
-MIN
-MAX
 =========  ======================  =======================================================
 
 Aggregate Functions
