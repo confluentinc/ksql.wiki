@@ -11,8 +11,6 @@ history
   Show a history of your commands entered during the current CLI session.
 output [JSON|TABULAR]
   Sets the display format for interactive query results. Entering just `output` without any options will display the currently-set value.
-print topic [from beginning]
-  Preview the contents of a registered topic. Very helpful for figuring out the schema to apply. Defaults to displaying only new data unless the `from beginning` option is included, in which case the earliest available data in Kafka will be displayed.
 prompt new_prompt
   Set the prompt text for the current CLI session.
 server [http://my.server.name:8090]
@@ -21,8 +19,6 @@ set 'foo' = 'bar'
   Set the value of a session variable, which will be passed through to the Kafka Streams process(es) executing any subsequent queries during this session. Can be used to tune various producer and consumer settings. One option very useful during iterative development of new queries on limited data may be ``SET 'auto.offset.reset' = 'earliest'`` which will force subsequent queries to read their input topics from the earliest available offsets (as opposed to from the tail, which is the default). Entering just `SET` without any arguments will display the list of all currently-set session variables.
 show properties 
   TODO this one is a bit weird - needs a semi-colon, and is kinda dml but kinda not - where best to put it?
-status [Command ID]
-  Show the status of all running KSQL streams.
 unset 'foo'
   Remove the value of any session variable previously set via the `SET` command.
 version
@@ -34,13 +30,7 @@ All KSQL statements should be terminated with a semi-colon. If desired, use a ba
 
 DESCRIBE `stream-or-table`
 
-DESCRIBE TOPIC `foo`
-
-PRINT TOPIC `foo` [FROM BEGINNING] [<INTERVAL|SAMPLE> <number>]  (TODO is really a dml ?)
-
-REGISTER TOPIC `foo` WITH(value_format='[AVRO|DELIMITED|JSON]', kafka_topic='`bar`' [,avroschemafile='`/local/path/to/schema.avsc`'])
-
-SHOW | LIST [REGISTERED] TOPICS
+SHOW | LIST TOPICS
 
 SHOW | LIST STREAMS
 
@@ -50,29 +40,35 @@ SHOW QUERIES
 
 TERMINATE `query-id`
 
-CREATE STREAM `stream_name` (  { `column_name` data_type} [, ...] ) WITH ( property_name = expression [, ...] )
-    The currently supported column data types are BOOELAN(BOOL), INTEGER(INT), BIGINT(LONG), DOUBLE, VARCHAR (STRING), ARRAY<`ArrayType`> and MAP<VARCHAR, `ValueType`>.
+CREATE STREAM stream_name (  { column_name data_type} [, ...] ) WITH ( property_name = expression [, ...] );
+
+    The supported column data types currently are BOOELAN(BOOL), INTEGER(INT), BIGINT(LONG), DOUBLE, VARCHAR (STRING), ARRAY<ArrayType> (Only in JSON) and MAP<VARCHAR, ValueType> (Only in JSON).
 
     In addition to the defined columns in the statement, KSQL adds two implicit columns to every stream, ROWKEY and ROWTIME, which represent the corresponding Kafka message key and message timestamp.
 
   The possible properties to set in the WITH clause:
-* TOPICNAME: The name of the KSQL topic for which this stream describes the schema. This topic must already be registered in the KSQL catalog. This is a required property.
+* KAFKA_TOPIC: The name of the kafka topic that this streams is built upon. The topic should already exist in kafka. This is a required property.
+* VALUE_FORMAT: Specifies the format in which the value in the topic that data is serialized in. Currently, KSQL supports json, delimited. This is a required property.
 * KEY: The name of the column that is the key.
 * TIMESTAMP: The name of the column that will be used as the timestamp. This can be used to define the event time.
 
+Example::
+ksql> CREATE STREAM pageview (viewtime bigint, userid varchar, pageid varchar) WITH (value_format = 'json', kafka_topic='pageview_topic_json');
 
-CREATE TABLE table_name (  { column_name data_type} [, ...] ) WITH ( property_name = expression [, ...] )
+
+CREATE TABLE table_name (  { column_name data_type} [, ...] ) WITH ( property_name = expression [, ...] );
   Define a new KSQL table with the specified columns and properties.
-  The supported column data types currently are BOOELAN(BOOL), INTEGER(INT), BIGINT(LONG), DOUBLE , VARCHAR (STRING), ARRAY<ArrayType> and MAP<VARCHAR, ValueType>.
+  The supported column data types currently are BOOELAN(BOOL), INTEGER(INT), BIGINT(LONG), DOUBLE, VARCHAR (STRING), ARRAY<ArrayType> (Only in JSON) and MAP<VARCHAR, ValueType> (Only in JSON).
   
   In addition to the defined columns in the statement, KSQL adds two implicit columns to every table, ROWKEY and ROWTIME, which represent the corresponding Kafka message key and message timestamp.
 
   The possible properties to set in the WITH clause:
-* TOPICNAME: The name of the Kafka topic that for which this table describes the schema. This topic should already be registered in the catalog. This is a required property.
-* KEY: The name of the column that is the key. This is a required property.
+* KAFKA_TOPIC: The name of the kafka topic that this streams is built upon. The topic should already exist in kafka. This is a required property.
+* VALUE_FORMAT: Specifies the format in which the value in the topic that data is serialized in. Currently, KSQL supports json, delimited. This is a required property.
 * TIMESTAMP: The name of the column that will be used as the timestamp.
-* STATESTORE: The name of the state store to be used for the materialized KTable. This is a required property.
 
+Example::
+ksql> CREATE TABLE users (usertimestamp bigint, userid varchar, gender varchar, regionid varchar) WITH (value_format = 'json', kafka_topic='user_topic_json'); 
 
 
 DML statements
@@ -100,20 +96,23 @@ The WINDOW clause is used to define a window for aggregate queries. Currently KS
 
 Example::
 
-  SELECT * FROM orders WHERE orderunits > 5 ;
+ksql> SELECT * FROM orders WHERE orderunits > 5 ;
 
 * HOPPING
   The HOPPING window is a fixed sized, (possibly) overlapping window. User need to set two values for a HOPPING window, size and advance interval. The following is an example query with hopping window.
 
 Example::
 
-SELECT ITEMID, SUM(arraycol[0]) FROM ORDERS window HOPPING ( size 20 second, advance by 5 second) GROUP BY ITEMID;
+ksql> SELECT ITEMID, SUM(arraycol[0]) FROM ORDERS window HOPPING ( size 20 second, advance by 5 second) GROUP BY ITEMID;
 
 * SESSION
-  *TODO* needs desc and example
+  SESSION windows are used to aggregate key-based events into so-called sessions. The SESSION window needs the session inactivity gap size. 
+
+Example::
+ksql> SELECT ITEMID, SUM(arraycol[0]) FROM ORDERS window SESSION (20 second) GROUP BY ITEMID;
 
 CREATE STREAM AS SELECT
-  Create a new KSQL stream along with the corresponding KSQL topic and kafka topic and stream the result of the SELECT query into the topic.  
+  Create a new KSQL stream along with the corresponding kafka topic and stream the result of the SELECT query into the topic.  
 ::
 
   CREATE STREAM `stream_name`
@@ -173,7 +172,7 @@ UCASE      UCASE(col1)             Convert a string to upper case
 SUBSTRING  SUBSTRING(col1, 2, 5)   Return the substring with the start and end indices	
 CONCAT     CONCAT(col1, '_hello')  Concatenate two strings	
 TRIM       TRIM(col1)              Trim the spaces from the beginning and end of a string
-LEN	   LEN(col1)               The length of a string
+LEN	       LEN(col1)               The length of a string
 ABS        ABS(col1)               The absolute value of a value
 CEIL       CEIL(col1)              The ceiling of a value
 FLOOR      FLOOR(col1)             The floor of a value
@@ -183,3 +182,15 @@ MIN
 MAX
 =========  ======================  =======================================================
 
+Aggregate Functions
+++++++++++++++++
+KSQL provides a set of internal aggregate functions that can use used in query expressions. The following is the list of the currently available aggregate functions:
+
+=========  ======================  =======================================================
+Function   Example                 Description            
+=========  ======================  =======================================================
+COUNT      COUNT(col1)             Count the number of rows
+SUM        SUM(col1)               Sums the column values
+MIN        MIN(col1)               Return the min value for a given column and window
+MAX        MAX(col1)               Return the max value for a given column and window
+=========  ======================  =======================================================
