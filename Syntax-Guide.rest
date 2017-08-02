@@ -11,8 +11,6 @@ history
   Show a history of your commands entered during the current CLI session.
 output [JSON|TABULAR]
   Sets the display format for interactive query results. Entering just `output` without any options will display the currently-set value.
-server [http://my.server.name:8090]
-  Without arguments will display the address of the KSQL server to which this CLI is currently connected. With server specification it drops any current server connection and replaces it with one to the specified server address.
 set 'foo' = 'bar'
   Set the value of a session variable, which will be passed through to the Kafka Streams process(es) executing any subsequent queries during this session. Can be used to tune various producer and consumer settings. One option very useful during iterative development of new queries on limited data may be ``SET 'auto.offset.reset' = 'earliest'`` which will force subsequent queries to read their input topics from the earliest available offsets (as opposed to from the tail, which is the default). Entering just `SET` without any arguments will display the list of all currently-set session variables.
 show properties 
@@ -21,6 +19,8 @@ unset 'foo'
   Remove the value of any session variable previously set via the `SET` command.
 version
   Display the software version specifics.
+server [http://my.server.name:8090]
+  Without arguments will display the address of the KSQL server to which this CLI is currently connected. With server specification it drops any current server connection and replaces it with one to the specified server address.
 
 DDL statements
 ++++++++++++++
