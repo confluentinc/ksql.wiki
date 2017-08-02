@@ -11,8 +11,6 @@ history
   Show a history of your commands entered during the current CLI session.
 output [JSON|TABULAR]
   Sets the display format for interactive query results. Entering just `output` without any options will display the currently-set value.
-prompt new_prompt
-  Set the prompt text for the current CLI session.
 server [http://my.server.name:8090]
   Without arguments will display the address of the KSQL server to which this CLI is currently connected. With server specification it drops any current server connection and replaces it with one to the specified server address.
 set 'foo' = 'bar'
