@@ -19,7 +19,7 @@ unset 'foo'
   Remove the value of any session variable previously set via the `SET` command.
 version
   Display the software version specifics.
-server [http://my.server.name:8090]
+server [http://my.server.name:8090] (Remote Cli Only)
   Without arguments will display the address of the KSQL server to which this CLI is currently connected. With server specification it drops any current server connection and replaces it with one to the specified server address.
 
 DDL statements
