@@ -1,6 +1,10 @@
 
+
+
 CLI commands
 ++++++++++++
+Commands are non-SQL statements such as setting a property or adding a resource. 
+
 clear
   Clears the current CLI contents
 exit | CTRL-D
