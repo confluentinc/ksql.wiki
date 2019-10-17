@@ -1,4 +1,3 @@
-# FAQ
 This doc contains answers frequently asked questions. Answers are broken down into the following sections:
 
 * [Basics / general](#basics)
