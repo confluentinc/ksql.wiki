@@ -1,3 +1,4 @@
+# ![KSQL rocket](https://github.com/confluentinc/ksql/blob/master/ksql-rocket.png) KSQL
 * [Home](./home)
 * [FAQ](./faq)
   * [Basics](./faq%3Abasics)
