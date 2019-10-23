@@ -2,3 +2,4 @@
 * [FAQ](./faq)
   * [Basics](./faq%3Abasics)
   * [Aggregations](./faq%3Aaggregations)
+  * [Pull Queries](./faq%3Apull-queries)
