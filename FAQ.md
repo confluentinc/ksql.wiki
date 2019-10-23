@@ -110,7 +110,7 @@ Coming soon...
 
 ```sql
 -- Given an example source:
-CREATE STREAM INPUT (ID INT) WITH (KAFKA_TOPIC='foo', VALUE_FORMAT='JSON', PARTITIONS=1);
+CREATE STREAM INPUT (ID INT) WITH (KAFKA_TOPIC='input', VALUE_FORMAT='JSON', PARTITIONS=1);
 
 -- Given an example aggregate table:
 CREATE TABLE OUTPUT AS SELECT COUNT(1) AS COUNT FROM INPUT GROUP BY ID;
@@ -139,7 +139,7 @@ You may be left wondering _why_ ROWTIME is not being returned by the pull query?
 
 #### Answer
 
-The ROWTIME that is output for a push query is the event time of the event that caused the state of the table to change and a message to be output to the `BAR`, i.e. the `ROWTIME` we see is the `ROWTIME` from the rows we inserted into the `INPUT` stream.
+The ROWTIME that is output for a push query is the event time of the event that caused the state of the table to change and a message to be output to `OUTPUT`, i.e. the `ROWTIME` we see is the `ROWTIME` from the rows we inserted into the `INPUT` stream.
 
 However, when we issue a pull query we are asking for the current state of the row in the aggregate table. There is no source event, like we have with push queries, from which to derive a `ROWTIME`.  Hence, pull query results do not include a `ROWTIME` column, by default.
 
