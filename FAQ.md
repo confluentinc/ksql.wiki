@@ -3,7 +3,7 @@ This doc contains answers frequently asked questions. Answers are broken down in
 * [Basics / general](#basics)
 * [Aggregations](#aggregations)
 * [Joins](#joins)
-* [Pull Queries](#pull_queries]
+* [Pull Queries](#pull_queries)
 
 ## Basics
 
