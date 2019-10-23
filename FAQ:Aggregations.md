@@ -1,5 +1,3 @@
-# FAQ: Aggregations
-
 ## Why does KSQL output two events for each input event when aggregating a table?
 
 Inspired by [this SO question](https://stackoverflow.com/questions/58358784/ksql-query-returning-unexpected-values-in-simple-aggregation)
