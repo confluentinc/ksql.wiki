@@ -33,11 +33,9 @@ You may be left wondering _why_ ROWTIME is not being returned by the pull query?
 
 ### Answer
 
-The ROWTIME that is output for a push query is the event time of the event that caused the state of the table to change and a message to be output to `OUTPUT`, i.e. the `ROWTIME` we see is the `ROWTIME` from the rows we inserted into the `INPUT` stream.
+There is no conceptual reason why pull queries don't return ROWTIME, it's just a missing feature to return the timestamp. It's tracked via https://github.com/confluentinc/ksql/issues/3623.
 
-However, when we issue a pull query we are asking for the current state of the row in the aggregate table. There is no source event, like we have with push queries, from which to derive a `ROWTIME`.  Hence, pull query results do not include a `ROWTIME` column, by default.
-
-If you require a `ROWTIME` then you need to think _which_ `ROWTIME` do you need? Remember, the table is potentially aggregating multiple source rows into a single row in the table. Which source row's `ROWTIME` do you need? Once this decision is made the appropriate `ROWTIME` can be captured within the aggregate queries definition, NB `ROWTIME` is a reserved column name, so you'll need to give it another name:
+As a workaround, you could "mimic" the internal `ROWTIME` computation in your query:
 
 ```sql
 -- We can change the OUTPUT table definition to include the ROWTIME we need:
