@@ -33,11 +33,7 @@ You may be left wondering _why_ ROWTIME is not being returned by the pull query?
 
 ### Updated Answer post v0.6.x
 
-With the merger of https://github.com/confluentinc/ksql/pull/4010 pull queries now support `ROWTIME` in the projection. However, `ROWTIME` is not included in the output schema _by default_, but can be included explicitly:
-
-```sql
-SELECT ROWTIME, * FROM OUTPUT WHERE ROWKEY='42';
-```
+With the merger of https://github.com/confluentinc/ksql/pull/4010 pull queries now support `ROWTIME` in the projection. 
 
 ### Answer pre v0.6.x
 
