@@ -31,7 +31,15 @@ SELECT * FROM OUTPUT WHERE ROWKEY='42';
 
 You may be left wondering _why_ ROWTIME is not being returned by the pull query?
 
-### Answer
+### Updated Answer post v0.6.x
+
+With the merger of https://github.com/confluentinc/ksql/pull/4010 pull queries now support `ROWTIME` in the projection. However, `ROWTIME` is not included in the output schema _by default_, but can be included explicitly:
+
+```sql
+SELECT ROWTIME, * FROM OUTPUT WHERE ROWKEY='42';
+```
+
+### Answer pre v0.6.x
 
 There is no conceptual reason why pull queries don't return ROWTIME, it's just a missing feature to return the timestamp. It's tracked via https://github.com/confluentinc/ksql/issues/3623.
 
