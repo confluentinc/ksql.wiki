@@ -1,1 +1,19 @@
-sfs
+## Can user defined functions talk to external systems or block for long periods of time?
+
+This is a common question raised on the Community Slack channel and through other media. Users want to call out to external services from their own UDFs, UDAFs or UDTFs, or potentially perform some other task that may take a long time or introduce a deliberate delay.  
+
+The question is, can this work with ksqlDB?
+
+The short answer is that this is not recommended.
+
+The slightly longer answer is that its not recommended because it will first and foremost kill the throughput and multiply the processing latency of your system, and that's just the happy path. If the delay becomes high enough, e.g. if the remote system becomes unavailable for some time, then you risk destabilizing your processing.
+
+UDFs in ksqlDB are expected to perform relatively quick computations. Their invocation is performed inline with the flow of processing rows of data. Under the hood, KSQL is using [Kafka Streams](https://kafka.apache.org/documentation/streams/), which is making use of [Kafka Consumer Groups](https://docs.confluent.io/current/clients/consumer.html#consumer-groups).  Consumer Groups are Kafka's way spreading the work across multiple client application instances and threads; in this case KSQL servers.  Consumer Groups are designed to detect group members that are not making progress or have failed. When such a member is detected, it is ejected from the group and the work assigned to it given to another member. The challenge with long running UDFs is that they can make it appear as though KSQL is not making any progress.
+
+A slow running UDF can cause the data being processed to be assigned to a different server or thread. The new thread will then invoke the UDF and block, causing the data to be assigned to the next and the next thread util, potentially, all threads processing the query were blocked inside your UDF.  This may be acceptable if the remote system your UDF is calling out to is completely unavailable, but less ideal if the remote system has only a partial outage, say 1-in-10 servers are running _really_ slowly, of it you're UDF is trying to delay processing of events by some amount of event-time: here's one event that needs delaying may block all threads, stopping other events that don't need a delay from being processed.
+
+OK, so hopefully that's helped give a high level overview of the problem. How about a little help? There are some patterns that may help.
+
+1. Could your UDF output some special value if the remote service is unavailable?  Could rows with this special value be post-processed in some way to be recovered?
+1. If you switch to writing a Kafka Streams app, you could choose to store the message in a state-store if the remote service was unavailable, or the message needed delaying for some other reason. 
+1. Failing that, you're likely looking at writing a custom application, in any of the many languages for which there are a Kafka client.
