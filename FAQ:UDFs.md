@@ -1,6 +1,6 @@
 ## Can user defined functions talk to external systems or block for long periods of time?
 
-This is a common question raised on the Community Slack channel and through other media. Users want to call out to external services from their own UDFs, UDAFs or UDTFs, or potentially perform some other task that may take a long time or introduce a deliberate delay.  
+This is a common question raised on the Community Slack channel and through other media. Users want to call out to external services from their own UDFs, UDAFs or UDTFs, or potentially perform some other task that may take a long time or introduce a deliberate delay, say ensuring messages aren't processed for 30 minutes based on the event time in the message.
 
 The question is, can this work with ksqlDB?
 
