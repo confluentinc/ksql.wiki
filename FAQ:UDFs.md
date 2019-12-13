@@ -14,7 +14,11 @@ A slow running UDF can cause the data being processed to be assigned to a differ
 
 OK, so hopefully that's helped give a high level overview of the problem. How about a little help? There are some patterns that may help.
 
-1. It may be possible to tweak the Consumer Group settings to get your use-case to work in a way that is acceptable to you. You can use the `SET` command to set any [consumer properties](https://kafka.apache.org/documentation/#consumerconfigs). At the time of writing, `session.timeout.ms` is probably a good one to start with.  However, this isn't a _clean_ solution. You're likely to run in to issues _maybe not today, maybe not tomorrow, but soon, and only at a crucial point in production_.
+1. Can you replicate this data you're obtaining from your external system into KSQL? You could choose start a Connectors in KSQL to ingest the data, so that the table is available, in-process, to join again. For a Microservice, you may choose to have the microserve pushing its data to Kafka and load this into KSQL as a reference table. This pattern will give you much better throughput, latency, scaling and fault tolerance than calling the external service directly.
 1. Could your UDF output some special value if the remote service is unavailable?  Could rows with this special value be post-processed in some way to be recovered?
-1. If you switch to writing a Kafka Streams app, you could choose to store the message in a state-store if the remote service was unavailable, or the message needed delaying/capturing for some other reason. Kafka Streams offers much richer functionality that can be used to implement a much wider set of use-cases.
-1. Failing that, you're likely looking at writing a custom application, in any of the many languages for which there are a Kafka client. 
+1. It may be possible to tweak the Consumer Group settings to get your use-case to work in a way that is acceptable to you. You can use the `SET` command to set any [consumer properties](https://kafka.apache.org/documentation/#consumerconfigs). At the time of writing, `session.timeout.ms` is probably a good one to start with.  However, this isn't a _clean_ solution. You're likely to run in to issues _maybe not today, maybe not tomorrow, but soon, and only at a crucial point in production_.
+
+If none of these patterns can help, then maybe KSQL isn't the right tool. If you switch to writing a Kafka Streams app, you could choose to store the message in a state-store if the remote service was unavailable, or the message needed delaying/capturing for some other reason. Kafka Streams offers much richer functionality that can be used to implement a much wider set of use-cases.
+
+
+Failing that, you're likely looking at writing a custom application, in any of the many languages for which there are a Kafka client. 
