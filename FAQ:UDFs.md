@@ -14,6 +14,7 @@ A slow running UDF can cause the data being processed to be assigned to a differ
 
 OK, so hopefully that's helped give a high level overview of the problem. How about a little help? There are some patterns that may help.
 
+1. It may be possible to tweak the Consumer Group settings to get your use-case to work in a way that is acceptable to you. You can use the `SET` command to set any [consumer properties](https://kafka.apache.org/documentation/#consumerconfigs). At the time of writing, `session.timeout.ms` is probably a good one to start with.
 1. Could your UDF output some special value if the remote service is unavailable?  Could rows with this special value be post-processed in some way to be recovered?
 1. If you switch to writing a Kafka Streams app, you could choose to store the message in a state-store if the remote service was unavailable, or the message needed delaying for some other reason. 
 1. Failing that, you're likely looking at writing a custom application, in any of the many languages for which there are a Kafka client.
