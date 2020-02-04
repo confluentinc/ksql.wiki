@@ -40,7 +40,7 @@ Then, justifiably, you might expect the schema of `DUP` to also have the same Av
 ### Why is this?
 
 This comes about due to the collision of two facts:
- 1. All columns in KSQL are currently `NULLABLE`.  (At some point ksqlDb will support NOT NULL columns, ([track Github issue](https://github.com/confluentinc/ksql/issues/4436)).  
+ 1. All columns in KSQL are currently `NULLABLE`.  (At some point ksqlDb will support NOT NULL columns, [tracking Github issue](https://github.com/confluentinc/ksql/issues/4436)).  
  2. [Avro maps](https://avro.apache.org/docs/1.9.1/spec.html#Maps) don't support null keys.
 
 So, while KSQL will happily deserialize an Avro map into a KSQL map, as the conversion from a non-null key to a nullable key is valid, it can not serialize a KSQL map into an Avro map, as it is possible for a KSQL map to have null keys, which Avro will reject. Instead, KSQL serializes the map as an array of key-value pairs. 
