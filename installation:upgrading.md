@@ -42,7 +42,6 @@ The recommended process it to:
 1. Stop the old cluster: if you do not do so then both the old and new cluster will be publishing to sink topics, resulting in undefined behaviour.
 1. Build the schema in the new instance. Now you have the SQL file you can run this against the new cluster to build a copy of the schema.  This is best achieved with the [`RUN SCRIPT`](https://github.com/confluentinc/ksql/blob/master/docs-md/developer-guide/ksqldb-reference/run-script.md) command, which takes a SQL file as an input.
 
-
 ### Rebuilding state
 
 Porting the database schema to the new cluster will cause ksqlDB to start processing data. As this is a new cluster it will start processing all data from the start, i.e. it will likely be processing data the old cluster has already processed.
@@ -50,3 +49,9 @@ Porting the database schema to the new cluster will cause ksqlDB to start proces
 **IMPORTANT**: while ksqlDB is processing historic data it will output historic results to sink topics. Such historic results _may_ cause issues with downstream consumers of these data. The historic results will be correctly timestamped, allowing well behaved consumers to correctly process or ignore the historic results.
 
 **NOTE**: source data that the old cluster processed may not longer be available in Kafka for the new cluster to process, e.g. topics with limited retention.  It is therefore possible for the new cluster to have different results to the old.
+
+It is possible to monitor how far behind the processing is through JMX. Monitor the `kafka.consumer/consumer-fetch-manager-metrics/<consumer-name>/records-lag-max` metrics to observe the new nodes processing the historic data.
+
+### Destroy the old cluster
+
+Once you're happy with your new cluster you can destroy the old one using the [terminate endpoint](https://github.com/confluentinc/ksql/blob/b13e02d54c0aa79fc5cd924ebca2c7a5ef391abf/docs-md/developer-guide/ksqldb-rest-api/terminate-endpoint.md).  This will stop all processing and delete any internal topics in Kafka.
